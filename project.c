@@ -34,10 +34,13 @@ struct User {
 };
 
 void menuAdmin();
-void addUser(struct User user[], int *size);
-void showAllUsers(struct User user[], int size);
+void addUser(struct User user[], struct AccountInfor userInfor[], int *size);
+void showAllUsers(struct User user[], struct AccountInfor userInfor[], int size);
 void searchUserByName(struct User user[], int size);
 void searchUserById(struct User user[], int size);
+void sortAscendingUserByName(struct User user[], int size);
+void sortDescendingUserByName(struct User user[], int size);
+void LockOrUnlock(struct User user[], struct AccountInfor userInfor[], int size);
 
 int main() {
     struct User user[100];
@@ -51,28 +54,33 @@ int main() {
         getchar();
         switch (choose) {
             case 1:
-                addUser(user, &size);
+                addUser(user, userInfor, &size);
                 break;
             case 2:
-                showAllUsers(user, size);
+                showAllUsers(user, userInfor, size);
                 break;
             case 3:
                 searchUserById(user, size);
                 break;
             case 4:
+                LockOrUnlock(user, userInfor, size);
                 break;
             case 5:
                 char opt;
                 do {
-                    printf("\ta. Sap xep tang dan\n");
-                    printf("\tb. Sap xep giam dan\n");
+                    printf("===== [5]. Sap xep nguoi dung =====\n");
+                    printf("||  a. Sap xep tang dan \t ||\n");
+                    printf("||  b. Sap xep giam dan \t ||\n");
+                    printf("===================================\n");
                     printf("Nhap lua chon:");
                     scanf(" %c", &opt);
                     getchar();
                     switch (opt) {
                         case 'a':
+                            sortAscendingUserByName(user, size);
                             break;
                         case 'b':
+                            sortDescendingUserByName(user, size);
                             break;
                         default:
                             printf("Lua chon khong hop le!\n");
@@ -105,7 +113,7 @@ void menuAdmin() {
     printf("Nhap lua chon: ");
 }
 
-void addUser(struct User user[], int *size) {
+void addUser(struct User user[], struct AccountInfor userInfor[], int *size) {
     printf("\n--- Them nguoi dung moi ---\n");
     sprintf(user[*size].userId, "U%03d", *size + 1);
 
@@ -133,11 +141,17 @@ void addUser(struct User user[], int *size) {
     fgets(user[*size].email, sizeof(user[*size].email), stdin);
     user[*size].email[strcspn(user[*size].email, "\n")] = '\0';
 
+    strcpy(userInfor[*size].userId, user[*size]. userId);
+    strcpy(userInfor[*size].userName, user[*size]. userName);
+    strcpy(userInfor[*size].userPassword, user[*size].phone);
+    userInfor[*size].balance = 0;
+    userInfor[*size].status = true;
+
     (*size)++;
     printf("==> Them nguoi dung thanh cong! (ID duoc cap: %s)\n", user[*size - 1].userId);
 }
 
-void showAllUsers(struct User user[], int size) {
+void showAllUsers(struct User user[], struct AccountInfor userInfor[], int size) {
     if (size == 0) {
         printf("\nChua co nguoi dung nao!\n");
         return;
@@ -145,11 +159,12 @@ void showAllUsers(struct User user[], int size) {
 
     printf("\n--- Danh sach tat ca nguoi dung ---\n");
     for (int i = 0; i < size; i++) {
-        printf("%d. ID: %s | Ten: %s | Gioi tinh: %s | SDT: %s | Email: %s | Ngay sinh: %02d/%02d/%04d\n",
+        printf("%d. ID: %s | Ten: %s | Gioi tinh: %s |Trang thai: %s | SDT: %s | Email: %s | Ngay sinh: %02d/%02d/%04d\n",
                i + 1,
                user[i].userId,
                user[i].userName,
                user[i].gender ? "Nam" : "Nu",
+               userInfor[i].status ? "opened" : "closed",
                user[i].phone,
                user[i].email,
                user[i].dateOfBirth.day,
@@ -241,4 +256,34 @@ void sortDescendingUserByName(struct User user[], int size) {
         }
     }
     printf("Sap xep thanh cong!\n");
+}
+
+void LockOrUnlock(struct User user[], struct AccountInfor userInfor[], int size) {
+    char keyword[50];
+    printf("\nNhap ID nguoi dung muon khoa/mo khoa: ");
+    fgets(keyword, sizeof(keyword), stdin);
+    keyword[strcspn(keyword, "\n")] = '\0';
+
+    for (int i = 0; i < size; i++) {
+        if (strcmp(user[i].userId, keyword) == 0) {
+            if (userInfor[i].status) {
+                printf("Tai khoan %s (%s) dang mo. Ban co muon khoa? (y/n): ",
+                       user[i].userName, user[i].userId);
+            } else {
+                printf("Tai khoan %s (%s) dang khoa. Ban co muon mo khoa? (y/n): ",
+                       user[i].userName, user[i].userId);
+            }
+
+            char answer;
+            scanf(" %c", &answer);
+            if (answer == 'y' || answer == 'Y') {
+                userInfor[i].status = !userInfor[i].status;
+                printf("==> Cap nhat trang thai thanh cong!\n");
+            } else {
+                printf("==> Huy thao tac!\n");
+            }
+            return;
+        }
+    }
+    printf("Khong tim thay nguoi dung nao trung khop voi ID!\n");
 }
